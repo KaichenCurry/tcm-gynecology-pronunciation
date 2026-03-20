@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>中医妇科 · 英语发音训练</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useCallback, useEffect, useRef } = React;
+
+const terms = [
+  { en: "Infertility", cn: "不孕症", phonetic: "ɪnfɜːˈtɪlɪti", hint: "in-fur-TIL-uh-tee", abbr: "" },
+  { en: "Polycystic Ovary Syndrome", cn: "多囊卵巢综合征", phonetic: "ˌpɒliˈsɪstɪk ˈəʊvəri ˈsɪndrəʊm", hint: "pah-lee-SIS-tik OH-vuh-ree SIN-drohm", abbr: "PCOS" },
+  { en: "Diminished Ovarian Reserve", cn: "卵巢储备功能减退", phonetic: "dɪˈmɪnɪʃt əʊˈveəriən rɪˈzɜːv", hint: "dih-MIN-isht oh-VAIR-ee-un rih-ZURV", abbr: "DOR" },
+  { en: "Endometrial Receptivity", cn: "子宫内膜容受性", phonetic: "ˌendəʊˈmiːtriəl rɪˌsepˈtɪvɪti", hint: "en-doh-MEE-tree-ul ree-sep-TIV-ih-tee", abbr: "ER" },
+  { en: "Assisted Reproductive Technology", cn: "辅助生殖技术", phonetic: "əˈsɪstɪd ˌriːprəˈdʌktɪv tekˈnɒlədʒi", hint: "uh-SIS-tid ree-proh-DUK-tiv tek-NOL-uh-jee", abbr: "ART" },
+  { en: "In Vitro Fertilization", cn: "体外受精", phonetic: "ɪn ˈviːtrəʊ ˌfɜːtɪlaɪˈzeɪʃn", hint: "in VEE-troh fur-til-eye-ZAY-shun", abbr: "IVF" },
+  { en: "Embryo Transfer", cn: "胚胎移植", phonetic: "ˈembriəʊ ˈtrænsfɜː", hint: "EM-bree-oh TRANS-fur", abbr: "ET" },
+  { en: "Ovulation Induction", cn: "促排卵", phonetic: "ˌɒvjuˈleɪʃn ɪnˈdʌkʃn", hint: "ov-yoo-LAY-shun in-DUK-shun", abbr: "" },
+  { en: "Hypothalamic Pituitary Ovarian Axis", cn: "下丘脑-垂体-卵巢轴", phonetic: "ˌhaɪpəʊθəˈlæmɪk pɪˈtjuːɪtəri əʊˈveəriən ˈæksɪs", hint: "hy-poh-thuh-LAM-ik pih-TOO-ih-teh-ree oh-VAIR-ee-un AK-sis", abbr: "HPO轴" },
+  { en: "Ovarian Hyperstimulation Syndrome", cn: "卵巢过度刺激综合征", phonetic: "əʊˈveəriən ˌhaɪpəˌstɪmjuˈleɪʃn ˈsɪndrəʊm", hint: "oh-VAIR-ee-un hy-per-stim-yoo-LAY-shun SIN-drohm", abbr: "OHSS" },
+  { en: "Follicle Stimulating Hormone", cn: "卵泡刺激素", phonetic: "ˈfɒlɪkl ˈstɪmjuleɪtɪŋ ˈhɔːməʊn", hint: "FOL-ih-kul STIM-yoo-lay-ting HOR-mohn", abbr: "FSH" },
+  { en: "Luteinizing Hormone", cn: "黄体生成素", phonetic: "ˈluːtɪnaɪzɪŋ ˈhɔːməʊn", hint: "LOO-tih-nye-zing HOR-mohn", abbr: "LH" },
+  { en: "Estradiol", cn: "雌二醇", phonetic: "ˌestrəˈdaɪɒl", hint: "es-truh-DYE-ol", abbr: "E2" },
+  { en: "Progesterone", cn: "孕酮", phonetic: "prəˈdʒestərəʊn", hint: "proh-JES-tuh-rohn", abbr: "" },
+  { en: "Anti-Mullerian Hormone", cn: "抗苗勒管激素", phonetic: "ˌænti mjʊˈlɪəriən ˈhɔːməʊn", hint: "AN-tee mew-LEER-ee-un HOR-mohn", abbr: "AMH" },
+  { en: "Insulin Resistance", cn: "胰岛素抵抗", phonetic: "ˈɪnsjʊlɪn rɪˈzɪstəns", hint: "IN-suh-lin rih-ZIS-tuns", abbr: "IR" },
+  { en: "Endometriosis", cn: "子宫内膜异位症", phonetic: "ˌendəʊˌmiːtriˈəʊsɪs", hint: "en-doh-mee-tree-OH-sis", abbr: "" },
+  { en: "Dysmenorrhea", cn: "痛经", phonetic: "ˌdɪsmenəˈriːə", hint: "dis-men-oh-REE-uh", abbr: "" },
+  { en: "Amenorrhea", cn: "闭经", phonetic: "eɪˌmenəˈriːə", hint: "ay-men-oh-REE-uh", abbr: "" },
+  { en: "Abnormal Uterine Bleeding", cn: "崩漏/异常子宫出血", phonetic: "æbˈnɔːml ˈjuːtəraɪn ˈbliːdɪŋ", hint: "ab-NOR-mul YOO-tuh-rine BLEE-ding", abbr: "AUB" },
+  { en: "Pelvic Inflammatory Disease", cn: "盆腔炎", phonetic: "ˈpelvɪk ɪnˈflæmətəri dɪˈziːz", hint: "PEL-vik in-FLAM-uh-tor-ee dih-ZEEZ", abbr: "PID" },
+  { en: "Ectopic Pregnancy", cn: "异位妊娠/宫外孕", phonetic: "ekˈtɒpɪk ˈpreɡnənsi", hint: "ek-TOP-ik PREG-nun-see", abbr: "" },
+  { en: "Recurrent Miscarriage", cn: "复发性流产/滑胎", phonetic: "rɪˈkʌrənt ˈmɪskærɪdʒ", hint: "ree-KUR-unt MIS-kah-rij", abbr: "RSA" },
+  { en: "Premature Ovarian Insufficiency", cn: "早发性卵巢功能不全", phonetic: "ˈpremətʃə əʊˈveəriən ˌɪnsəˈfɪʃnsi", hint: "PREM-uh-chur oh-VAIR-ee-un in-suh-FISH-un-see", abbr: "POI" },
+  { en: "Menopausal Syndrome", cn: "围绝经期综合征", phonetic: "ˌmenəˈpɔːzl ˈsɪndrəʊm", hint: "men-oh-PAW-zul SIN-drohm", abbr: "" },
+  { en: "Traditional Chinese Medicine", cn: "中医药", phonetic: "trəˈdɪʃənl ˌtʃaɪˈniːz ˈmedsn", hint: "truh-DISH-un-ul chy-NEEZ MED-sin", abbr: "TCM" },
+  { en: "Syndrome Differentiation", cn: "辨证论治", phonetic: "ˈsɪndrəʊm ˌdɪfərenʃiˈeɪʃn", hint: "SIN-drohm dif-uh-ren-shee-AY-shun", abbr: "" },
+  { en: "Kidney Deficiency", cn: "肾虚", phonetic: "ˈkɪdni dɪˈfɪʃnsi", hint: "KID-nee dih-FISH-un-see", abbr: "" },
+  { en: "Blood Stasis", cn: "血瘀", phonetic: "blʌd ˈsteɪsɪs", hint: "blud STAY-sis", abbr: "" },
+  { en: "Phlegm Dampness", cn: "痰湿", phonetic: "flem ˈdæmpnəs", hint: "flem DAMP-nus", abbr: "" },
+  { en: "Tonifying the Kidney", cn: "补肾", phonetic: "ˈtɒnɪfaɪɪŋ ðə ˈkɪdni", hint: "TON-ih-fye-ing thuh KID-nee", abbr: "" },
+  { en: "Activating Blood Circulation", cn: "活血化瘀", phonetic: "ˈæktɪveɪtɪŋ blʌd ˌsɜːkjuˈleɪʃn", hint: "AK-tih-vay-ting blud sur-kyoo-LAY-shun", abbr: "" },
+  { en: "Soothing Liver Regulating Qi", cn: "疏肝理气", phonetic: "ˈsuːðɪŋ ˈlɪvə ˈreɡjuleɪtɪŋ tʃiː", hint: "SOO-thing LIV-er REG-yoo-lay-ting CHEE", abbr: "" },
+  { en: "Randomized Controlled Trial", cn: "随机对照试验", phonetic: "ˈrændəmaɪzd kənˈtrəʊld ˈtraɪəl", hint: "RAN-duh-mized kun-TROLD TRY-ul", abbr: "RCT" },
+  { en: "Meta-analysis", cn: "荟萃分析", phonetic: "ˈmetə əˈnæləsɪs", hint: "MET-uh uh-NAL-ih-sis", abbr: "" },
+  { en: "Clinical Pregnancy Rate", cn: "临床妊娠率", phonetic: "ˈklɪnɪkl ˈpreɡnənsi reɪt", hint: "KLIN-ih-kul PREG-nun-see rayt", abbr: "" },
+  { en: "Systematic Review", cn: "系统评价", phonetic: "ˌsɪstəˈmætɪk rɪˈvjuː", hint: "sis-tuh-MAT-ik rih-VYOO", abbr: "" },
+  { en: "Granulosa Cell Autophagy", cn: "颗粒细胞自噬", phonetic: "ˌɡrænjʊˈləʊsə sel ɔːˈtɒfədʒi", hint: "gran-yoo-LOH-suh sel aw-TOF-uh-jee", abbr: "" },
+  { en: "Signaling Pathway", cn: "信号通路", phonetic: "ˈsɪɡnəlɪŋ ˈpɑːθweɪ", hint: "SIG-nul-ing PATH-way", abbr: "" },
+  { en: "Embryo Implantation", cn: "胚胎着床", phonetic: "ˈembriəʊ ˌɪmplɑːnˈteɪʃn", hint: "EM-bree-oh im-plan-TAY-shun", abbr: "" },
+];
+
+const categories = [
+  { name: "不孕症核心", icon: "🎯", indices: [0,1,2,3,4,5,6,7,8,9] },
+  { name: "激素检查", icon: "🔬", indices: [10,11,12,13,14,15] },
+  { name: "妇科病名", icon: "🏥", indices: [16,17,18,19,20,21,22,23,24] },
+  { name: "中医术语", icon: "☯️", indices: [25,26,27,28,29,30,31,32] },
+  { name: "科研词汇", icon: "📊", indices: [33,34,35,36,37,38,39] },
+];
+
+function App() {
+  const [catIdx, setCatIdx] = useState(0);
+  const [wordIdx, setWordIdx] = useState(0);
+  const [showCn, setShowCn] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [mastered, setMastered] = useState({});
+  const [voices, setVoices] = useState([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices());
+    load();
+    window.speechSynthesis.onvoiceschanged = load;
+  }, []);
+
+  const speak = useCallback((text, rate = 0.85) => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = rate;
+    u.pitch = 1;
+    const pref = ["Google US English","Samantha","Microsoft Zira","Karen","Daniel"];
+    for (const n of pref) { const f = voices.find(v => v.name.includes(n)); if (f) { u.voice = f; break; } }
+    if (!u.voice) { const f = voices.find(v => v.lang.startsWith("en")); if (f) u.voice = f; }
+    setSpeaking(true);
+    u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(u);
+  }, [voices]);
+
+  const filtered = categories[catIdx].indices;
+  const t = terms[filtered[wordIdx]];
+  const mc = filtered.filter(i => mastered[i]).length;
+  const next = () => { setWordIdx((wordIdx + 1) % filtered.length); setShowCn(false); };
+  const prev = () => { setWordIdx((wordIdx - 1 + filtered.length) % filtered.length); setShowCn(false); };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0f0f1a", color: "#fff", padding: "16px 12px", fontFamily: "-apple-system, sans-serif" }}>
+      <div style={{ maxWidth: 460, margin: "0 auto" }}>
+        <h1 style={{ textAlign: "center", fontSize: 21, fontWeight: 800, margin: "0 0 4px", background: "linear-gradient(90deg,#a78bfa,#60a5fa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          中医妇科 · 英语发音训练
+        </h1>
+        <p style={{ textAlign: "center", fontSize: 11.5, color: "#555", margin: "0 0 18px" }}>复试英文翻译专用 · 40个必背术语 · 点击即可听发音</p>
+
+        <div style={{ display: "flex", gap: 5, justifyContent: "center", flexWrap: "wrap", marginBottom: 14 }}>
+          {categories.map((c, i) => (
+            <button key={i} onClick={() => { setCatIdx(i); setWordIdx(0); setShowCn(false); }}
+              style={{ padding: "6px 13px", borderRadius: 99, border: "none", cursor: "pointer", fontSize: 12, fontWeight: catIdx === i ? 700 : 500, background: catIdx === i ? "linear-gradient(135deg,#7c3aed,#3b82f6)" : "rgba(255,255,255,0.06)", color: catIdx === i ? "#fff" : "#777" }}>
+              {c.icon} {c.name}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: 99, height: 4, marginBottom: 18, overflow: "hidden" }}>
+          <div style={{ height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#34d399,#3b82f6)", width: `${filtered.length ? (mc / filtered.length) * 100 : 0}%`, transition: "width 0.4s" }} />
+        </div>
+
+        <div style={{ background: "linear-gradient(145deg,#1a1a2e,#16213e)", borderRadius: 24, padding: "30px 22px", border: "1px solid rgba(255,255,255,0.06)", boxShadow: "0 8px 32px rgba(0,0,0,0.3)", marginBottom: 14 }}>
+          <p style={{ fontSize: 10, color: "#555", textTransform: "uppercase", letterSpacing: 2, textAlign: "center", margin: "0 0 8px" }}>ENGLISH TERM</p>
+          <h2 style={{ fontSize: 25, fontWeight: 800, textAlign: "center", color: "#f1f5f9", margin: "0 0 4px", lineHeight: 1.35 }}>{t.en}</h2>
+          {t.abbr && <p style={{ fontSize: 13, color: "#60a5fa", textAlign: "center", margin: "0 0 8px", fontWeight: 600 }}>({t.abbr})</p>}
+          <p style={{ fontSize: 13.5, color: "#94a3b8", textAlign: "center", margin: "0 0 4px" }}>/{t.phonetic}/</p>
+          <p style={{ fontSize: 13, color: "#f59e0b", textAlign: "center", margin: "0 0 16px", fontWeight: 500 }}>🗣 {t.hint}</p>
+
+          <div style={{ textAlign: "center", minHeight: 36, marginBottom: 18, display: "flex", justifyContent: "center", alignItems: "center" }}>
+            {showCn ? <span style={{ fontSize: 20, color: "#a78bfa", fontWeight: 700 }}>{t.cn}</span> : <button onClick={() => setShowCn(true)} style={{ padding: "6px 20px", borderRadius: 99, border: "1px solid rgba(255,255,255,0.1)", background: "none", color: "#666", cursor: "pointer", fontSize: 12 }}>👆 点击查看中文</button>}
+          </div>
+
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 18 }}>
+            <button onClick={() => speak(t.en, 0.55)} style={{ padding: "10px 18px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, background: "rgba(255,255,255,0.06)", color: "#ccc" }}>🐢 慢速</button>
+            <button onClick={() => speak(t.en, 0.85)} style={{ padding: "12px 28px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 15, fontWeight: 700, background: "linear-gradient(135deg,#7c3aed,#3b82f6)", color: "#fff", boxShadow: "0 4px 20px rgba(124,58,237,0.4)", transform: speaking ? "scale(0.96)" : "scale(1)", transition: "transform 0.15s" }}>
+              {speaking ? "🔊 播放中..." : "🔊 播放发音"}
+            </button>
+            <button onClick={() => speak(t.en, 1.2)} style={{ padding: "10px 18px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, background: "rgba(255,255,255,0.06)", color: "#ccc" }}>🐇 快速</button>
+          </div>
+
+          <div style={{ textAlign: "center" }}>
+            <button onClick={() => setMastered(p => ({ ...p, [filtered[wordIdx]]: !p[filtered[wordIdx]] }))}
+              style={{ padding: "7px 18px", borderRadius: 99, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, background: mastered[filtered[wordIdx]] ? "rgba(52,211,153,0.15)" : "rgba(255,255,255,0.04)", color: mastered[filtered[wordIdx]] ? "#34d399" : "#555" }}>
+              {mastered[filtered[wordIdx]] ? "✅ 已掌握" : "○ 标记掌握"}
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", alignItems: "center", marginBottom: 18 }}>
+          <button onClick={prev} style={{ padding: "10px 26px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, background: "rgba(255,255,255,0.04)", color: "#666" }}>←上一个</button>
+          <span style={{ color: "#555", fontSize: 13, minWidth: 50, textAlign: "center" }}>{wordIdx + 1}/{filtered.length}</span>
+          <button onClick={next} style={{ padding: "10px 26px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, background: "rgba(124,58,237,0.2)", color: "#a78bfa" }}>下一个→</button>
+        </div>
+
+        <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 16, padding: "12px 8px", border: "1px solid rgba(255,255,255,0.04)" }}>
+          <p style={{ fontSize: 11, color: "#444", marginBottom: 8, paddingLeft: 8 }}>📋 本组全部词汇 · 已学{mc}/{filtered.length}</p>
+          {filtered.map((tIdx, i) => (
+            <div key={i} onClick={() => { setWordIdx(i); speak(terms[tIdx].en); setShowCn(false); }}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 10px", borderRadius: 8, marginBottom: 2, cursor: "pointer", background: wordIdx === i ? "rgba(124,58,237,0.12)" : "transparent" }}>
+              <span style={{ color: "#bbb", fontSize: 12 }}>{mastered[tIdx] ? "✅ " : ""}{terms[tIdx].en}{terms[tIdx].abbr ? ` (${terms[tIdx].abbr})` : ""}</span>
+              <span style={{ color: "#555", fontSize: 11 }}>{terms[tIdx].cn}</span>
+            </div>
+          ))}
+        </div>
+
+        <p style={{ textAlign: "center", color: "#333", fontSize: 10.5, marginTop: 14, lineHeight: 1.6 }}>
+          💡 大写=重音 | 面试时说对重音比口音完美更重要<br/>🎯 每词：听3遍→跟读3遍→脱口而出
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
